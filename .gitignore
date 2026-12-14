@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+
+# clasp: credentials (normally in your home folder, ignored here just in case)
+.clasprc.json
+# clasp: links this folder to YOUR Apps Script project. Not secret, but personal.
+.clasp.json
+
+# Tauri / Rust (Phase 5)
+target/
+
+# Your Web App URL + API token for scripts/api.mjs. NEVER commit.
+.api.local.json
+
+# vite-plugin-pwa dev build
+dev-dist/

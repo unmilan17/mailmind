@@ -1,0 +1,16 @@
+{
+  "name": "mailmind",
+  "private": true,
+  "description": "MailMind: AI email digest + automatic calendar events (personal, $0 stack).",
+  "workspaces": [
+    "shared",
+    "backend",
+    "web"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w web",
+    "dev": "npm run dev -w web"
+  }
+}

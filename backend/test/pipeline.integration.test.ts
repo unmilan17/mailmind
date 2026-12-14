@@ -407,7 +407,7 @@ describe('Web App API', () => {
 
     const sugg = api({ action: 'suggestions' }).data;
     expect(sugg).toHaveLength(1);
-    expect(sugg[0]).toMatchObject({ id: 'm3-0', startIso: '2026-12-20', endIso: '2026-12-20', allDay: true });
+    expect(sugg[0]).toMatchObject({ id: 'm3-0', startIso: '2026-12-20', endIso: '2026-12-20', allDay: true, from: 'TPCODL' });
 
     // Approve with an edited title.
     expect(api({ action: 'approve', id: 'm3-0', edits: { title: 'Pay electricity bill' } }).data).toMatchObject({ status: 'created' });
@@ -436,5 +436,8 @@ describe('Web App API', () => {
     expect(today.digest.totals.emails).toBe(3);
     // Today shows 7 days ahead: the 16 Dec interview, not the 20 Dec bill.
     expect(today.upcoming.map((e: any) => e.title)).toEqual(['Interview with Acme (Round 2)']);
+    // Live last-24h list (no AI): includes everything processed, newest first.
+    expect(today.recent.overview).toBe('');
+    expect(today.recent.totals.emails).toBe(3);
   });
 });

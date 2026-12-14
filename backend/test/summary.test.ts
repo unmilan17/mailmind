@@ -15,6 +15,7 @@ describe('resolveRange', () => {
   it('last24h and last7d', () => {
     expect(resolveRange({ kind: 'last24h' }, NOW).fromMs).toBe(NOW - 24 * H);
     expect(resolveRange({ kind: 'last7d' }, NOW).fromMs).toBe(NOW - 7 * 24 * H);
+    expect(resolveRange({ kind: 'last30d' }, NOW)).toMatchObject({ fromMs: NOW - 30 * 24 * H, label: 'Last 30 days' });
   });
   it('custom dates are whole IST days with an inclusive end', () => {
     const r = resolveRange({ kind: 'custom', from: '2026-12-01', to: '2026-12-03' }, NOW);

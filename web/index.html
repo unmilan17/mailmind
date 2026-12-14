@@ -3,7 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1C2A5E" />
+    <meta name="theme-color" content="#0E0E10" />
+    <script>
+      // Apply the saved theme before first paint (no flash). Lacquer is the default.
+      try {
+        var p = localStorage.getItem('mailmind.theme');
+        var light = p === 'ivory' || (p === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'ivory' : 'lacquer';
+      } catch (e) {}
+    </script>
     <meta name="description" content="Your email, summarised. Your events, on the calendar." />
     <!-- Never send the page URL (it may carry a #connect= setup link) to other sites. -->
     <meta name="referrer" content="no-referrer" />

@@ -159,6 +159,7 @@ function status(): StatusDto {
 function today(): TodayDto {
   return {
     digest: getLatestDigest(),
+    recent: getSummary({ kind: 'last24h' }, { withOverview: false }),
     upcoming: listUpcomingEvents(CONFIG.summary.todayEventDays),
     suggestionsCount: listPendingSuggestions().length,
     unreadImportant: countUnreadImportant(),

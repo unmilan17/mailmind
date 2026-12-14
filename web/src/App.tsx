@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { CalendarDays, CalendarPlus, ListTree, Settings2 } from 'lucide-react';
 import type { Connection } from '@mailmind/shared/client';
-import { SessionContext } from './lib/api';
+import { Notice, Page, TabBar, ToastProvider, useToast, type Tab } from '@mailmind/shared/ui';
+import { SessionContext, useApi } from './lib/api';
 import { clearCache, clearDevice, loadConnection, saveConnection, takeSetupLink } from './lib/storage';
-import { ToastProvider, useToast } from './components/ui';
 import { Connect } from './screens/Connect';
 import { Today } from './screens/Today';
-import { Mail } from './screens/Mail';
-import { Events } from './screens/Events';
-import { Suggestions } from './screens/Suggestions';
+import { Summarize } from './screens/Summarize';
+import { Suggested } from './screens/Suggested';
 import { Settings } from './screens/Settings';
+import { DesignPreview } from './screens/DesignPreview';
 
-type Route = 'today' | 'mail' | 'events' | 'suggestions' | 'settings';
-const ROUTES: Route[] = ['today', 'mail', 'events', 'suggestions', 'settings'];
+type Route = 'today' | 'summarize' | 'suggested' | 'settings';
+const ROUTES: Route[] = ['today', 'summarize', 'suggested', 'settings'];
+/** Links from the previous version of the app. */
+const OLD: Record<string, Route> = { mail: 'summarize', events: 'today', suggestions: 'suggested' };
 
 function readRoute(): Route {
-  const r = location.hash.replace(/^#\/?/, '') as Route;
-  return ROUTES.includes(r) ? r : 'today';
+  const r = location.hash.replace(/^#\/?/, '');
+  return ROUTES.includes(r as Route) ? (r as Route) : OLD[r] ?? 'today';
 }
 
 // Read a setup link once, before anything else touches the URL.
@@ -31,6 +34,12 @@ export function App() {
 }
 
 function Root() {
+  // The component gallery needs no connection.
+  if (location.hash === '#/design-preview') return <DesignPreview />;
+  return <Connected />;
+}
+
+function Connected() {
   const [conn, setConn] = useState<Connection | null>(() => loadConnection());
   const [pendingLink, setPendingLink] = useState<Connection | null>(setupLink);
   const [rejected, setRejected] = useState(false);
@@ -74,6 +83,10 @@ function Root() {
 
 function Shell({ onDisconnect }: { onDisconnect: () => void }) {
   const [route, setRoute] = useState<Route>(readRoute);
+  // One source for suggestions: the tab count and the Suggested screen share it.
+  const suggestions = useApi('suggestions');
+  const pending = suggestions.data?.length ?? 0;
+
   useEffect(() => {
     const on = () => {
       setRoute(readRoute());
@@ -84,53 +97,25 @@ function Shell({ onDisconnect }: { onDisconnect: () => void }) {
   }, []);
 
   const screen: Record<Route, ReactNode> = {
-    today: <Today />,
-    mail: <Mail />,
-    events: <Events />,
-    suggestions: <Suggestions />,
+    today: <Today suggestions={pending} />,
+    summarize: <Summarize />,
+    suggested: <Suggested state={suggestions} />,
     settings: <Settings onDisconnect={onDisconnect} />,
   };
 
+  const tabs: Tab[] = [
+    { id: 'today', label: 'Today', icon: CalendarDays, href: '#/today' },
+    { id: 'summarize', label: 'Summarize', icon: ListTree, href: '#/summarize' },
+    { id: 'suggested', label: 'Suggested', icon: CalendarPlus, href: '#/suggested', count: pending },
+    { id: 'settings', label: 'Settings', icon: Settings2, href: '#/settings' },
+  ];
+
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl pb-[calc(5rem+env(safe-area-inset-bottom))]">
+    <>
       <UpdateBar />
       <main>{screen[route]}</main>
-      <TabBar route={route} />
-    </div>
-  );
-}
-
-const TABS: { route: Route; label: string; icon: ReactNode }[] = [
-  { route: 'today', label: 'Today', icon: <path d="M4 10h16M8 3v4M16 3v4M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" /> },
-  { route: 'mail', label: 'Mail', icon: <path d="M4 6h16v12H4zM4 7l8 6 8-6" /> },
-  { route: 'events', label: 'Events', icon: <path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" /> },
-  { route: 'settings', label: 'Settings', icon: <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" /> },
-];
-
-function TabBar({ route }: { route: Route }) {
-  const active = route === 'suggestions' ? 'events' : route;
-  return (
-    <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto grid max-w-2xl grid-cols-4">
-        {TABS.map((t) => {
-          const on = t.route === active;
-          return (
-            <li key={t.route}>
-              <a
-                href={`#/${t.route}`}
-                aria-current={on ? 'page' : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.8rem] font-semibold ${on ? 'text-ink' : 'text-muted'}`}
-              >
-                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={on ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  {t.icon}
-                </svg>
-                {t.label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      <TabBar tabs={tabs} active={route} />
+    </>
   );
 }
 
@@ -142,11 +127,8 @@ function UpdateBar() {
   } = useRegisterSW();
   if (!needRefresh) return null;
   return (
-    <div className="flex items-center justify-between gap-3 bg-ink px-5 py-3 text-paper">
-      <span className="text-sm">A new version of MailMind is ready.</span>
-      <button type="button" className="min-h-10 rounded-full bg-paper px-4 text-sm font-semibold text-ink" onClick={() => updateServiceWorker(true)}>
-        Reload
-      </button>
-    </div>
+    <Page flush>
+      <Notice action={{ label: 'Reload', onClick: () => void updateServiceWorker(true) }}>A new version of MailMind is ready.</Notice>
+    </Page>
   );
 }

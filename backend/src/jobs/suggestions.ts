@@ -11,7 +11,7 @@ import { validateEvent } from '../core/extraction';
 import type { ExtractedEvent } from '../core/types';
 import { createEvent, ensureCalendarId, findPossibleDuplicates } from '../gas/calendar';
 import { getSettings } from '../gas/props';
-import { listSuggestions, markSuggestion, type Suggestion } from '../gas/store';
+import { listEmailRecords, listSuggestions, markSuggestion, type Suggestion } from '../gas/store';
 
 function startIsoOf(ev: ExtractedEvent): string {
   return ev.allDay ? ev.startDate : istIso(ev.startMs);
@@ -20,7 +20,7 @@ function endIsoOf(ev: ExtractedEvent): string {
   return ev.allDay ? addDays(ev.endDateExclusive, -1) : istIso(ev.endMs);
 }
 
-export function toSuggestionDto(s: Suggestion): SuggestionDto {
+export function toSuggestionDto(s: Suggestion, from = ''): SuggestionDto {
   return {
     id: s.id,
     title: s.title,
@@ -34,15 +34,18 @@ export function toSuggestionDto(s: Suggestion): SuggestionDto {
     confidence: s.confidence,
     summary: s.event.sourceSummary,
     subject: s.subject,
+    from,
     emailLink: s.link,
     createdAt: s.createdAt,
   };
 }
 
 export function listPendingSuggestions(): SuggestionDto[] {
-  return listSuggestions('pending')
-    .filter((s) => s.event.endMs > Date.now()) // hide ones that are already over
-    .map(toSuggestionDto);
+  const pending = listSuggestions('pending').filter((s) => s.event.endMs > Date.now()); // hide ones that are already over
+  if (!pending.length) return [];
+  // Sender names come from the stored email rows (one read of the sheet).
+  const senders = new Map(listEmailRecords(0, Date.now() + 1).map((e) => [e.messageId, e.fromName || e.fromEmail]));
+  return pending.map((s) => toSuggestionDto(s, senders.get(s.messageId) || ''));
 }
 
 /** Applies the user's edits through the same validation the AI output gets. */

@@ -143,6 +143,8 @@ export interface SuggestionDto {
   confidence: number;
   summary: string;
   subject: string;
+  /** Sender of the source email ("" if unknown). */
+  from: string;
   emailLink: string;
   createdAt: string;
 }
@@ -182,7 +184,10 @@ export interface StatusDto {
 }
 
 export interface TodayDto {
+  /** This morning's digest (with the AI overview), or null before the first one. */
   digest: Summary | null;
+  /** Live last-24-hours summary without an overview: includes mail since the digest. */
+  recent: Summary;
   upcoming: CalendarEventDto[];
   suggestionsCount: number;
   unreadImportant: number;
@@ -204,6 +209,7 @@ export type SummaryRange =
   | { kind: 'today' }
   | { kind: 'last24h' }
   | { kind: 'last7d' }
+  | { kind: 'last30d' }
   /** Dates "YYYY-MM-DD" (whole days, IST, `to` inclusive) or ISO date-times. Max 31 days. */
   | { kind: 'custom'; from: string; to: string };
 

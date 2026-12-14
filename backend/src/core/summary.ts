@@ -51,6 +51,8 @@ export function resolveRange(range: SummaryRange | undefined, nowMs: number, max
       return { fromMs: nowMs - DAY, toMs: nowMs, label: 'Last 24 hours' };
     case 'last7d':
       return { fromMs: nowMs - 7 * DAY, toMs: nowMs, label: 'Last 7 days' };
+    case 'last30d':
+      return { fromMs: nowMs - 30 * DAY, toMs: nowMs, label: 'Last 30 days' };
     case 'custom': {
       const r = range as { from?: unknown; to?: unknown };
       const from = parseIsoDate(String(r.from ?? ''));
@@ -65,7 +67,7 @@ export function resolveRange(range: SummaryRange | undefined, nowMs: number, max
       return { fromMs, toMs, label };
     }
     default:
-      throw new BadRequestError('range.kind must be today, last24h, last7d or custom');
+      throw new BadRequestError('range.kind must be today, last24h, last7d, last30d or custom');
   }
 }
 

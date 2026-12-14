@@ -2,11 +2,30 @@
   "name": "@mailmind/shared",
   "private": true,
   "type": "module",
-  "description": "API contract shared by the MailMind backend, PWA and desktop widget.",
+  "description": "API contract, typed client, design tokens and UI components shared by the MailMind backend, phone app and desktop widget.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./theme/tokens": "./theme/tokens.ts",
+    "./theme/contrast": "./theme/contrast.ts",
+    "./theme/theme.css": "./theme/theme.css",
+    "./ui": "./ui/index.ts"
+  },
+  "scripts": {
+    "contrast": "node theme/contrast.ts"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "lucide-react": ">=1"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    }
   }
 }

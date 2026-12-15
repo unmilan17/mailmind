@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import '@mailmind/shared/theme/theme.css';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource-variable/source-sans-3';
+
+/* Tailwind must also scan the shared components for class names. */
+@source '../../shared/ui';
+
+/* The window itself is transparent; the page paints the ebony.
+   "See-through" (tray menu) lets 15% of the desktop show through. */
+html {
+  background: transparent;
+}
+body {
+  overflow: hidden;
+  background: var(--bg);
+}
+html[data-see-through] body {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}

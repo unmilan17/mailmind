@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./format": "./src/format.ts",
     "./theme/tokens": "./theme/tokens.ts",
     "./theme/contrast": "./theme/contrast.ts",
     "./theme/theme.css": "./theme/theme.css",

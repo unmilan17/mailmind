@@ -4,7 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import type { CalendarEventDto, CategoryGroup, EmailLine } from '@mailmind/shared';
 import { Button, Card, EmptyState, IconButton, ListRow, ListSection, Page, ScreenHeader, Stack, Text } from '@mailmind/shared/ui';
 import { useApi } from '../lib/api';
-import { eventDateKey, fmtAgo, fmtDayName, fmtLongDate, fmtReceived, fmtTime } from '../lib/format';
+import { eventDateKey, fmtAgo, fmtDayName, fmtLongDate, fmtReceived, fmtTime, fmtUnread } from '../lib/format';
 import { DataState, EmailSheet, EventSheet, GroupSheet, eventKind } from '../components/details';
 
 /** The digest's overview is shown only on the day it was made. */
@@ -33,7 +33,7 @@ export function Today({ suggestions }: { suggestions: number }) {
   );
 
   const unread = data?.unreadImportant ?? 0;
-  const subtitle = `${fmtLongDate(now)}${unread ? `, ${unread} unread important` : ''}`;
+  const subtitle = `${fmtLongDate(now)}${unread ? `, ${fmtUnread(unread)} unread important` : ''}`;
 
   return (
     <>

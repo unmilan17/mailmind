@@ -1,0 +1,70 @@
+/** Fetches the widget data: on start, every 15 minutes, on "Refresh", and when it's been a while. */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { WidgetDto } from '@mailmind/shared';
+import { ApiError, callApi, type Connection } from '@mailmind/shared/client';
+import { onRefresh } from './native';
+
+export const REFRESH_MS = 15 * 60_000;
+const STALE_MS = 5 * 60_000;
+const CACHE = 'mailmind.widget.v1';
+
+interface Cached {
+  data: WidgetDto;
+  at: number;
+}
+
+function readCache(): Cached | null {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE) || 'null') as Cached | null;
+  } catch {
+    return null;
+  }
+}
+
+export function useWidget(conn: Connection, onUnauthorized: () => void) {
+  const [cached, setCached] = useState<Cached | null>(readCache);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const busy = useRef(false);
+  const lastAt = useRef(cached?.at ?? 0);
+
+  const load = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    try {
+      const data = await callApi(conn, 'widget', {}, { timeoutMs: 45_000 });
+      const next = { data, at: Date.now() };
+      localStorage.setItem(CACHE, JSON.stringify(next));
+      lastAt.current = next.at;
+      setCached(next);
+      setError('');
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'unauthorized') return onUnauthorized();
+      setError(err instanceof Error ? err.message : 'MailMind could not be reached.');
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
+  }, [conn, onUnauthorized]);
+
+  useEffect(() => {
+    void load();
+    const timer = setInterval(() => void load(), REFRESH_MS);
+    // After sleep or a long time hidden, refresh as soon as the widget is looked at.
+    const onFocus = () => {
+      if (Date.now() - lastAt.current > STALE_MS) void load();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    const unlisten = onRefresh(() => void load());
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+      void unlisten.then((f) => f());
+    };
+  }, [load]);
+
+  return { data: cached?.data ?? null, at: cached?.at ?? null, error, loading, reload: load };
+}

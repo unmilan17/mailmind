@@ -5,12 +5,15 @@
   "workspaces": [
     "shared",
     "backend",
-    "web"
+    "web",
+    "desktop"
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build -w web",
-    "dev": "npm run dev -w web"
+    "dev": "npm run dev -w web",
+    "widget": "npm run widget:dev -w desktop",
+    "widget:build": "npm run widget:build -w desktop"
   }
 }

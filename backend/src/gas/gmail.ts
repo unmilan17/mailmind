@@ -152,7 +152,7 @@ export function gmailLink(threadId: string): string {
   return gmailThreadLink(threadId, getAccountEmail());
 }
 
-/** Unread important inbox mail (capped at 100; the app shows "99+"). */
+/** Unread important inbox mail (capped at 100; clients show 100 as "100+"). */
 export function countUnreadImportant(): number {
   return listMessageIds({ query: 'in:inbox is:unread is:important', max: 100 }).length;
 }

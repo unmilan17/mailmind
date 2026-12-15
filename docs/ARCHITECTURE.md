@@ -22,7 +22,7 @@
 | `backend/` | Apps Script project, managed with clasp | Phase 1 |
 | `shared/` | API contract (`index.ts`) and typed API client (`client.ts`) | Phase 3–4 |
 | `web/` | Phone app: PWA (Vite + React + TypeScript + Tailwind) on GitHub Pages | Phase 4 |
-| `desktop/` | Tauri v2 widget | Phase 5 |
+| `desktop/` | Tauri v2 widget (page in `src/`, window and tray in `src-tauri/`) | Phase 5 |
 | `docs/` | This file and SETUP.md | |
 
 ## Backend layout
@@ -235,3 +235,21 @@ imported by the backend now and by the PWA and widget later.
 - **Design:** "postal ink" palette (navy on cool paper). Highlighter yellow is
   used only for "needs action". Fonts: Bricolage Grotesque for headings and
   overviews, Atkinson Hyperlegible Next for text. Light/dark follows the phone.
+
+## Desktop widget (`desktop/`)
+
+- **Page** (`desktop/src`): React, built only from `@mailmind/shared/ui` in compact
+  mode (`dense` rows, `ScreenHeader compact`, `WidgetFrame`). It calls the
+  `widget` API action on start, every 15 minutes, on tray "Refresh now", and
+  when the window regains focus after 5+ minutes. The last answer is cached
+  locally, so it shows something offline.
+- **Shell** (`desktop/src-tauri/src/lib.rs`): frameless 320×540 window, tray
+  menu, pin on top / keep behind windows, see-through (85% background),
+  start with Windows (switched on once at first run), single instance,
+  remembered position and size. Preferences: `%APPDATA%\com.mailmind.widget\widget.json`.
+- **Connection**: the token is entered (or pasted as a setup link) once and
+  kept in the widget's own WebView storage, never in the build.
+- **Full summary** opens the hosted phone app in a second window. That window
+  is a plain web page: it gets no Tauri permissions, may only navigate within
+  the app's own GitHub Pages path, and opens other links in the browser.
+- **Security policy** (CSP): the page may only contact the Apps Script Web App.

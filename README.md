@@ -17,8 +17,8 @@ live only in Apps Script's Script Properties and on your own devices.
 | 1. Backend skeleton: Gmail reading, filtering, cleaning, labeling, logging | ✅ done |
 | 2. AI event extraction + calendar (with dry run) | ✅ done |
 | 3. Summaries, caching, secured Web App API | ✅ done |
-| 4. Phone app (PWA) on GitHub Pages | ✅ built, awaiting your test |
-| 5. Tauri desktop widget | ⏳ |
+| 4. Phone app (PWA) on GitHub Pages | ✅ done |
+| 5. Tauri desktop widget | 🔨 built, awaiting your test |
 | 6. Android Glance widget (optional) | ⏳ |
 
 ```powershell

@@ -482,7 +482,67 @@ No camera handy? Open the app and type the Web App URL and the `MM_API_TOKEN` by
 - **Remove it from a phone:** MailMind **Settings → Disconnect this device**.
 
 ## Part 5: Desktop widget (Phase 5)
-_Written in Phase 5: building and installing the Tauri widget._
+
+A small always-visible window: the next 3 events, up to 3 "Needs action"
+emails, and the unread-important count. It refreshes every 15 minutes, starts
+with Windows, and lives in the system tray (the ^ area next to the clock).
+
+### 5.1 Install the build tools (once, free)
+
+1. **Microsoft C++ Build Tools.** In PowerShell:
+   ```
+   winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   ```
+   Approve the Windows admin prompt. It takes 10–20 minutes and about 6 GB.
+   If it says *"Another installation is already in progress"*, another program
+   is installing something: restart the PC and run it again.
+2. **Rust.** `winget install --id Rustlang.Rustup --exact`
+3. Close and reopen the terminal, then check: `cargo --version` prints a version.
+
+WebView2 (which draws the widget) is already part of Windows 11.
+
+### 5.2 Build the installer
+
+From the project folder:
+```
+npm install
+npm run widget:build
+```
+The first build downloads and compiles a lot (10–15 minutes). Later builds take
+about a minute. The installer appears at
+`desktop\src-tauri\target\release\bundle\nsis\MailMind_0.1.0_x64-setup.exe`.
+
+### 5.3 Install and connect
+
+1. Double-click `MailMind_0.1.0_x64-setup.exe`. It installs just for you (no
+   admin prompt). If Windows SmartScreen says "Windows protected your PC", click
+   **More info → Run anyway** (the app isn't code-signed; signing costs money).
+2. The widget opens on the **Connect** screen. In the `backend` folder run:
+   ```
+   npm run api -- link --show-link
+   ```
+   Copy the long link it prints (starting `https://…#connect=`), paste it into
+   the first box, and click **Connect**.
+   *(Or paste the Web App URL in the first box and the API token in the second.)*
+3. The token is kept only on this PC (in your Windows user profile).
+
+### 5.4 Using it
+
+- **Move it:** drag the title. **Resize:** drag an edge. Both are remembered.
+- **Click a row** to open the email or the calendar event in your browser.
+- **Open full summary** opens the whole phone app in its own window (the
+  first time, it connects itself).
+- **Pin button** in the widget: keep it on top of other windows.
+- **Tray icon** (left-click shows/hides; right-click for the menu):
+  Refresh now · Always on top · Keep on desktop (behind other windows) ·
+  See-through · Start with Windows · Disconnect this PC · Quit MailMind.
+- **×** hides it to the tray; it keeps refreshing. Quit is in the tray menu.
+
+### 5.5 Updating or removing it
+
+- **Update:** after pulling new code, run `npm run widget:build` again and run
+  the new installer over the old one. Your connection and window position stay.
+- **Remove:** Windows Settings → Apps → Installed apps → MailMind → Uninstall.
 
 ---
 
@@ -500,6 +560,9 @@ _Written in Phase 5: building and installing the Tauri widget._
 | `AI rate limit (429)` | Free quota used up for now. Nothing is lost: the mail is retried in the next run. |
 | Event at the wrong time | Send me the dry-run line and the email's wording; I'll tune the prompt. Then delete the event in Calendar. |
 | API says `unauthorized` | The token in your app / `.api.local.json` doesn't match `MM_API_TOKEN` exactly (check for spaces). |
+| Widget build: `linker link.exe not found` | The C++ Build Tools aren't installed (5.1, step 1). |
+| Widget build: `cargo` not found | Close and reopen the terminal after installing Rust (5.1, step 3). |
+| Widget says "MailMind could not be reached" | Check the internet connection; it keeps showing the last copy and retries every 15 minutes. |
 | API answers with an HTML page instead of JSON | Use the URL ending in `/exec` (not `/dev`), and make sure "Who has access" is **Anyone**. |
 | API doesn't have a new feature yet | Do step 3.7 (deploy a new version). |
 | Summary is missing very recent mail | Mail is processed every 15 minutes; the summary covers what's been processed. |

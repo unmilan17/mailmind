@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fmtAgo, fmtDayName, fmtEventTime, fmtEventWhen, fmtLongDate, fmtMinutes, fmtReceived, istDateKey, isOver } from '../src/lib/format';
+import { fmtAgo, fmtDayName, fmtShortDay, fmtEventTime, fmtEventWhen, fmtLongDate, fmtMinutes, fmtReceived, istDateKey, isOver, fmtUnread } from '../src/lib/format';
 
 // Mon 14 Dec 2026, 23:50 IST (18:20 UTC): late evening, where UTC and IST dates differ the next morning.
 const NOW = Date.parse('2026-12-14T23:50:00+05:30');
@@ -41,5 +41,23 @@ describe('IST formatting', () => {
   });
   it('describes reminder minutes', () => {
     expect([1440, 60, 90, 2880, 0].map(fmtMinutes)).toEqual(['1 day', '1 hour', '90 min', '2 days', 'at start']);
+  });
+});
+
+describe('fmtShortDay (desktop widget)', () => {
+  const now = Date.parse('2026-12-14T10:00:00+05:30'); // a Monday
+  it('says Today, a weekday within the week, then a date', () => {
+    expect(fmtShortDay('2026-12-14', now)).toBe('Today');
+    expect(fmtShortDay('2026-12-15', now)).toBe('Tue');
+    expect(fmtShortDay('2026-12-20', now)).toBe('Sun');
+    expect(fmtShortDay('2026-12-21', now)).toBe('21 Dec');
+  });
+});
+
+describe('fmtUnread', () => {
+  it('shows the backend cap as 100+', () => {
+    expect(fmtUnread(4)).toBe('4');
+    expect(fmtUnread(99)).toBe('99');
+    expect(fmtUnread(100)).toBe('100+');
   });
 });

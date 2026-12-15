@@ -47,7 +47,27 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
 // ----------------------------------------------------------- ScreenHeader
 
 /** Screen title (Cormorant) + muted subtitle, then the single brass hinge line. */
-export function ScreenHeader({ title, subtitle, trailing, hinge = true }: { title: string; subtitle?: string; trailing?: ReactNode; hinge?: boolean }) {
+export function ScreenHeader({ title, subtitle, trailing, hinge = true, compact, onDrag }: { title: string; subtitle?: string; trailing?: ReactNode; hinge?: boolean; compact?: boolean; onDrag?: () => void }) {
+  if (compact) {
+    // Desktop widget: hinge on top, smaller title; the header moves the window.
+    return (
+      <header
+        onMouseDown={(e) => {
+          if (onDrag && e.button === 0 && !(e.target as HTMLElement).closest('button,a,input')) onDrag();
+        }}
+        className="select-none"
+      >
+        {hinge && <div className="h-0.5 bg-accent" aria-hidden />}
+        <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-6">
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-heading font-semibold text-text">{title}</h1>
+            {subtitle && <p className="truncate text-small text-text-muted">{subtitle}</p>}
+          </div>
+          <div className="flex shrink-0 items-center">{trailing}</div>
+        </div>
+      </header>
+    );
+  }
   return (
     <header className="pt-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="flex items-end justify-between gap-4 px-5 pb-4">

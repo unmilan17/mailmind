@@ -9,11 +9,13 @@ export interface SectionHeaderProps {
   dot?: boolean;
   /** One quiet action on the right, e.g. "Show all (12)". */
   action?: { label: string; onClick: () => void };
+  /** Compact (desktop widget). */
+  dense?: boolean;
 }
 
-export function SectionHeader({ title, count, dot, action }: SectionHeaderProps) {
+export function SectionHeader({ title, count, dot, action, dense }: SectionHeaderProps) {
   return (
-    <div className="flex min-h-12 items-center justify-between gap-3 px-1">
+    <div className={`flex ${dense ? 'min-h-10' : 'min-h-12'} items-center justify-between gap-3 px-1`}>
       <h2 className="flex items-center gap-2 text-lead font-semibold text-text">
         {dot && <span className="size-2 rounded-full bg-danger-mark" aria-hidden />}
         {title}
@@ -42,10 +44,12 @@ export interface ListSectionProps<T> {
   defaultOpen?: boolean;
   /** Inside a padded Card: no card of its own; runs edge to edge with a divider above. */
   plain?: boolean;
+  /** Compact (desktop widget): less space above. */
+  dense?: boolean;
 }
 
 /** Header + a card of rows, capped at 5 with "Show all (n)". */
-export function ListSection<T>({ title, items, render, dot, limit = 5, empty, collapsible, defaultOpen = true, plain }: ListSectionProps<T>) {
+export function ListSection<T>({ title, items, render, dot, limit = 5, empty, collapsible, defaultOpen = true, plain, dense }: ListSectionProps<T>) {
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState(defaultOpen);
   if (!items.length && empty === undefined) return null;
@@ -53,7 +57,7 @@ export function ListSection<T>({ title, items, render, dot, limit = 5, empty, co
 
   if (collapsible && !open) {
     return (
-      <section className={plain ? '-mx-4 border-t border-divider px-3' : 'mt-6'}>
+      <section className={plain ? '-mx-4 border-t border-divider px-3' : dense ? 'mt-3' : 'mt-6'}>
         <button
           type="button"
           aria-expanded={false}
@@ -71,8 +75,9 @@ export function ListSection<T>({ title, items, render, dot, limit = 5, empty, co
   }
 
   return (
-    <section className={plain ? '-mx-4 border-t border-divider px-3' : 'mt-6'}>
+    <section className={plain ? '-mx-4 border-t border-divider px-3' : dense ? 'mt-3' : 'mt-6'}>
       <SectionHeader
+        dense={dense}
         title={title}
         count={items.length || undefined}
         dot={dot}

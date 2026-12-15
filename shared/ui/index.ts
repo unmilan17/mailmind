@@ -10,5 +10,5 @@ export { Chip, type ChipTone } from './Chip';
 export { Sheet } from './Sheet';
 export { KeyboardSelector, type KeyOption } from './KeyboardSelector';
 export { EmptyState, Loader, Spinner, ScreenHeader, TabBar, Toggle, TextField, Group, ToastProvider, useToast, type Tab } from './misc';
-export { Page, Stack, Text, TextLink, Notice, InfoRow, Slider, ChoiceRow, Pressable, ActionRow, StickyBar, type TextKind } from './layout';
+export { Page, WidgetFrame, WidgetFooter, Stack, Text, TextLink, Notice, InfoRow, Slider, ChoiceRow, Pressable, ActionRow, StickyBar, type TextKind } from './layout';
 export { applyTheme, getThemePref, resolveTheme, getSoundOn, setSoundOn, playApprovalNote, type ThemePref } from './theme';

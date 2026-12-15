@@ -3,9 +3,20 @@ import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { Chip } from './Chip';
 
-/** Screen body: 20px side padding, room for the tab bar (`flush`: no bottom room). */
-export function Page({ children, flush }: { children: ReactNode; flush?: boolean }) {
+/** Screen body: 20px side padding, room for the tab bar (`flush`: no bottom room). Widget: 24px, scrolls inside the window. */
+export function Page({ children, flush, widget }: { children: ReactNode; flush?: boolean; widget?: boolean }) {
+  if (widget) return <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-3">{children}</div>;
   return <div className={`mx-auto max-w-xl px-5 ${flush ? '' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>{children}</div>;
+}
+
+/** Desktop widget frame: fills the window; header, scrolling body, footer. */
+export function WidgetFrame({ children }: { children: ReactNode }) {
+  return <div className="flex h-dvh flex-col overflow-hidden">{children}</div>;
+}
+
+/** Pinned to the bottom of the widget. */
+export function WidgetFooter({ children }: { children: ReactNode }) {
+  return <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-divider px-3 py-1">{children}</footer>;
 }
 
 const GAPS = { 1: 'gap-1', 2: 'gap-2', 3: 'gap-3', 4: 'gap-4', 6: 'gap-6' } as const;

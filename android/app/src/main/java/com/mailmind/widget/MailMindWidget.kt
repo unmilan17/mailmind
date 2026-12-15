@@ -180,7 +180,8 @@ private fun Body(data: WidgetData, at: Long, error: String?, now: Instant) {
 
     LazyColumn(GlanceModifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, bottom = 12.dp)) {
         if (status.isNotEmpty()) item { Line(status, smallStyle) }
-        if (error != null) item { Line("Couldn’t refresh: $error", alertStyle) }
+        // Tapping the problem opens the app, which explains it and refreshes in the foreground.
+        if (error != null) item { Line("Couldn’t refresh. $error", alertStyle, actionStartActivity<ConnectActivity>()) }
         if (!data.lastRunOk) item { Line("MailMind’s last mail check had a problem. Open it for details.", alertStyle, openUrl(FULL_APP_URL)) }
 
         item { SectionTitle("Needs action", data.needsAction.size, dot = true) }

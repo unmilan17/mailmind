@@ -2,7 +2,7 @@
  * Typed client for the MailMind Web App API, shared by the PWA and the
  * desktop widget. Uses only `fetch`, so it runs in browsers, Tauri and Node 18+.
  */
-import type { ApiAction, ApiErrorCode, ApiResponse, ApiResults } from './index';
+import type { ApiAction, ApiErrorCode, ApiResponse, ApiResults, WidgetDto } from './index';
 
 export interface Connection {
   /** The Web App "…/exec" URL. */
@@ -51,6 +51,28 @@ export async function callApi<A extends ActionName>(
   args: ActionArgs<A> = {} as ActionArgs<A>,
   opts: CallOptions = {},
 ): Promise<ApiResults[A]> {
+  // Very rarely Google turns the POST into a plain page visit and the answer is
+  // doGet's "API is running" note instead of data. Ask once more; never pass it on.
+  const first = await callOnce(conn, action, args, opts);
+  if (!isPageVisitAnswer(first)) return first as ApiResults[A];
+  const second = await callOnce(conn, action, args, opts);
+  if (!isPageVisitAnswer(second)) return second as ApiResults[A];
+  throw new ApiError('MailMind gave an unexpected answer. Try again in a moment.', 'bad_response');
+}
+
+/** doGet's answer (what /exec says to a browser visit). A POST should never get it. */
+export function isPageVisitAnswer(data: unknown): boolean {
+  const o = data as { app?: unknown; message?: unknown } | null;
+  return !!o && typeof o === 'object' && o.app === 'MailMind' && typeof o.message === 'string';
+}
+
+/** The `widget` answer has the lists the widgets draw from. */
+export function isWidgetData(data: unknown): data is WidgetDto {
+  const o = data as Partial<WidgetDto> | null;
+  return !!o && typeof o === 'object' && Array.isArray(o.next) && Array.isArray(o.needsAction) && typeof o.unreadImportant === 'number';
+}
+
+async function callOnce<A extends ActionName>(conn: Connection, action: A, args: ActionArgs<A>, opts: CallOptions): Promise<unknown> {
   const doFetch = opts.fetchImpl ?? fetch;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 60_000);
@@ -77,7 +99,7 @@ export async function callApi<A extends ActionName>(
     clearTimeout(timer);
   }
 
-  let body: ApiResponse<ApiResults[A]>;
+  let body: ApiResponse<unknown>;
   try {
     body = JSON.parse(text);
   } catch {

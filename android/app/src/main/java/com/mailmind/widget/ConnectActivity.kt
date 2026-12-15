@@ -36,6 +36,9 @@ class ConnectActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var connectButton: Button
     private lateinit var connectedTo: TextView
+    private lateinit var widgetStatus: TextView
+    private lateinit var blockNotice: TextView
+    private lateinit var blockFix: Button
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     /** A setup link handed over by the phone app; kept off screen because it holds the token. */
@@ -54,6 +57,9 @@ class ConnectActivity : Activity() {
         status = findViewById(R.id.status)
         connectButton = findViewById(R.id.connect)
         connectedTo = findViewById(R.id.connected_to)
+        widgetStatus = findViewById(R.id.widget_status)
+        blockNotice = findViewById(R.id.block_notice)
+        blockFix = findViewById(R.id.block_fix)
 
         // Opened by the launcher when a widget is added or long-pressed.
         widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -97,6 +103,22 @@ class ConnectActivity : Activity() {
         takeLink(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        render()
+        refreshNow()
+    }
+
+    /** With the app open, Android allows network use, so refresh here too. */
+    private fun refreshNow() {
+        if (!isConnected() || System.currentTimeMillis() - store.cachedAt < 60_000) return
+        widgetStatus.text = "Refreshing…"
+        scope.launch {
+            Refresh.runOnce(this@ConnectActivity, inBackground = false)
+            render()
+        }
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
@@ -138,8 +160,26 @@ class ConnectActivity : Activity() {
         form.visibility = if (connected) View.GONE else View.VISIBLE
         connectedPanel.visibility = if (connected) View.VISIBLE else View.GONE
         store.connection?.let { connectedTo.text = getString(R.string.connected_to, it.url.removeSuffix("/exec").takeLast(8)) }
+        if (connected) renderHealth()
         if (!connected && store.rejected) say("Your API token was changed, so this phone was disconnected. Connect again.", true)
         showTokenField()
+    }
+
+    private fun renderHealth() {
+        val now = java.time.Instant.now()
+        val updated = if (store.cachedAt > 0) "Widget updated ${Format.ago(store.cachedAt, now)}." else "Widget not updated yet."
+        val problem = store.lastError
+        widgetStatus.text = if (problem.isEmpty()) updated else "$updated Last refresh failed: $problem"
+        widgetStatus.setTextColor(getColor(if (problem.isEmpty()) R.color.muted else R.color.danger_text))
+
+        val block = Health.backgroundBlock(this)
+        blockNotice.visibility = if (block == null) View.GONE else View.VISIBLE
+        blockFix.visibility = blockNotice.visibility
+        if (block != null) {
+            blockNotice.text = "${block.message} It still refreshes whenever you open this app."
+            blockFix.text = block.button
+            blockFix.setOnClickListener { Health.openFix(this, block) }
+        }
     }
 
     private fun showForm() {

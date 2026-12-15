@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, callApi, decodeSetupFragment, encodeSetupFragment, isValidWebAppUrl } from '@mailmind/shared/client';
+import { ApiError, callApi, decodeSetupFragment, encodeSetupFragment, isPageVisitAnswer, isValidWebAppUrl, isWidgetData } from '@mailmind/shared/client';
 
 const URL = 'https://script.google.com/macros/s/AKfycbx_0123456789abcdefghijklmnop/exec';
 const TOKEN = 'a1b2c3d4'.repeat(8);
@@ -47,5 +47,31 @@ describe('callApi', () => {
     }) as unknown as typeof fetch;
     await expect(callApi(conn, 'status', {}, { fetchImpl: down })).rejects.toBeInstanceOf(ApiError);
     await expect(callApi(conn, 'status', {}, { fetchImpl: down })).rejects.toMatchObject({ code: 'network' });
+  });
+});
+
+describe('stray page-visit answers', () => {
+  const conn = { url: URL, token: TOKEN };
+  const reply = (data: unknown) => new Response(JSON.stringify({ ok: true, data }));
+  const pageVisit = { app: 'MailMind', message: 'API is running. Apps use POST with a token.' };
+  const widget = { next: [], needsAction: [], unreadImportant: 0, suggestionsCount: 0, lastRunOk: true, generatedIso: '' };
+
+  it('asks again and returns the real answer', async () => {
+    let calls = 0;
+    const fetchImpl = (async () => (++calls === 1 ? reply(pageVisit) : reply(widget))) as typeof fetch;
+    await expect(callApi(conn, 'widget', {}, { fetchImpl })).resolves.toEqual(widget);
+    expect(calls).toBe(2);
+  });
+
+  it('never passes the page-visit answer on as data', async () => {
+    const fetchImpl = (async () => reply(pageVisit)) as typeof fetch;
+    await expect(callApi(conn, 'widget', {}, { fetchImpl })).rejects.toMatchObject({ code: 'bad_response' });
+  });
+
+  it('recognises widget data', () => {
+    expect(isWidgetData(widget)).toBe(true);
+    expect(isWidgetData(pageVisit)).toBe(false);
+    expect(isPageVisitAnswer(pageVisit)).toBe(true);
+    expect(isPageVisitAnswer(widget)).toBe(false);
   });
 });

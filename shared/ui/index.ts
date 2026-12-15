@@ -4,6 +4,7 @@
  */
 export { Button, IconButton, type ButtonVariant } from './Button';
 export { Card } from './Card';
+export { ErrorBoundary } from './ErrorBoundary';
 export { ListRow, type ListRowProps } from './ListRow';
 export { SectionHeader, ListSection } from './Section';
 export { Chip, type ChipTone } from './Chip';

@@ -20,7 +20,7 @@ live only in Apps Script's Script Properties and on your own devices.
 | 3. Summaries, caching, secured Web App API | ✅ done |
 | 4. Phone app (PWA) on GitHub Pages | ✅ done |
 | 5. Tauri desktop widget | ✅ done |
-| 6. Android Glance widget (optional) | 🔨 built, awaiting your test |
+| 6. Android Glance widget (optional) | ✅ done |
 
 ```powershell
 npm test                 # every test (backend + app)

@@ -35,6 +35,11 @@ class Store(context: Context) {
         get() = prefs.getLong(ATTEMPT_AT, 0)
         set(value) = prefs.edit().putLong(ATTEMPT_AT, value).apply()
 
+    /** What went wrong on the last refresh ("" if it worked). */
+    var lastError: String
+        get() = prefs.getString(LAST_ERROR, "") ?: ""
+        set(value) = prefs.edit().putString(LAST_ERROR, value).apply()
+
     fun saveData(json: String, at: Long) {
         prefs.edit().putString(DATA, json).putLong(DATA_AT, at).apply()
     }
@@ -48,5 +53,6 @@ class Store(context: Context) {
         const val DATA = "data"
         const val DATA_AT = "dataAt"
         const val ATTEMPT_AT = "attemptAt"
+        const val LAST_ERROR = "lastError"
     }
 }

@@ -1,24 +1,28 @@
 /** Fetches the widget data: on start, every 15 minutes, on "Refresh", and when it's been a while. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WidgetDto } from '@mailmind/shared';
-import { ApiError, callApi, type Connection } from '@mailmind/shared/client';
+import { ApiError, callApi, isWidgetData, type Connection } from '@mailmind/shared/client';
 import { onRefresh } from './native';
 
 export const REFRESH_MS = 15 * 60_000;
 const STALE_MS = 5 * 60_000;
-const CACHE = 'mailmind.widget.v1';
+export const CACHE = 'mailmind.widget.v1';
 
 interface Cached {
   data: WidgetDto;
   at: number;
 }
 
+/** The saved copy, if it's real widget data (a bad copy once blanked the widget). */
 function readCache(): Cached | null {
   try {
-    return JSON.parse(localStorage.getItem(CACHE) || 'null') as Cached | null;
+    const c = JSON.parse(localStorage.getItem(CACHE) || 'null') as Partial<Cached> | null;
+    if (c && isWidgetData(c.data) && typeof c.at === 'number') return c as Cached;
   } catch {
-    return null;
+    // unreadable: drop it below
   }
+  localStorage.removeItem(CACHE);
+  return null;
 }
 
 export function useWidget(conn: Connection, onUnauthorized: () => void) {
@@ -34,6 +38,7 @@ export function useWidget(conn: Connection, onUnauthorized: () => void) {
     setLoading(true);
     try {
       const data = await callApi(conn, 'widget', {}, { timeoutMs: 45_000 });
+      if (!isWidgetData(data)) throw new ApiError('MailMind gave an unexpected answer. Try again in a moment.', 'bad_response');
       const next = { data, at: Date.now() };
       localStorage.setItem(CACHE, JSON.stringify(next));
       lastAt.current = next.at;

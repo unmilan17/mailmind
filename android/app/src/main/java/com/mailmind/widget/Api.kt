@@ -1,6 +1,10 @@
 package com.mailmind.widget
 
 import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -15,10 +19,29 @@ class ApiException(message: String, val code: String) : Exception(message)
  * POST a text/plain JSON body with the action and token.
  */
 object Api {
-    private const val TIMEOUT_MS = 30_000
+    private const val TIMEOUT_MS = 45_000
 
     /** Returns the `data` part of the widget answer as JSON text. */
-    suspend fun widget(conn: Connection): String = withContext(Dispatchers.IO) { call(conn, "widget") }
+    suspend fun widget(conn: Connection): String = withContext(Dispatchers.IO) {
+        // Very rarely Google turns the POST into a plain page visit and the answer is
+        // doGet's "API is running" note instead of data. Ask once more; never save it.
+        val first = call(conn, "widget")
+        val data = if (isPageVisitAnswer(first)) call(conn, "widget") else first
+        if (!isWidgetData(data)) throw ApiException("MailMind gave an unexpected answer. Try again in a moment.", "bad_response")
+        data
+    }
+
+    /** doGet's answer (what /exec says to a browser visit). A POST should never get it. */
+    fun isPageVisitAnswer(json: String): Boolean = runCatching {
+        val o = JSONObject(json)
+        o.optString("app") == "MailMind" && o.has("message")
+    }.getOrDefault(false)
+
+    /** The widget answer has the lists the widget draws from. */
+    fun isWidgetData(json: String): Boolean = runCatching {
+        val o = JSONObject(json)
+        o.optJSONArray("next") != null && o.optJSONArray("needsAction") != null
+    }.getOrDefault(false)
 
     private fun call(conn: Connection, action: String): String {
         val body = JSONObject().put("action", action).put("token", conn.token).toString()
@@ -61,10 +84,14 @@ object Api {
     private fun isGoogleHost(host: String): Boolean =
         host == "script.google.com" || host == "script.googleusercontent.com" || host.endsWith(".googleusercontent.com")
 
-    /** Plain-language message for any failure. */
+    /** Plain-language message for any failure, specific enough to act on. */
     fun describe(e: Throwable): String = when (e) {
         is ApiException -> e.message ?: "Request failed."
-        is IOException -> "Couldn’t reach MailMind. Check your internet connection."
-        else -> "Something went wrong: ${e.javaClass.simpleName}."
+        is UnknownHostException -> "This phone couldn’t find Google’s server. Check the internet connection, or a VPN or ad blocker."
+        is SocketTimeoutException -> "MailMind took too long to answer. It will try again."
+        is SSLException -> "The secure connection to Google failed. Check the phone’s date and time."
+        is ConnectException -> "Couldn’t connect to Google. Check the internet connection."
+        is IOException -> "Couldn’t reach MailMind (${e.javaClass.simpleName})."
+        else -> "Something went wrong (${e.javaClass.simpleName})."
     }
 }

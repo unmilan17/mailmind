@@ -1,0 +1,14 @@
+# Build output and machine-specific files
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+dist/
+
+# Signing key and its passwords: private, never commit
+keystore/
+keystore.properties
+*.jks
+*.keystore

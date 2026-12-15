@@ -546,6 +546,74 @@ about a minute. The installer appears at
 
 ---
 
+## Part 6: Android widget (Phase 6)
+
+A home-screen widget for your phone: the same next events, "Needs action"
+emails and unread count as the desktop widget. It refreshes every 15 minutes
+(the shortest Android allows) and has a refresh button. It's a small app you
+install yourself (no Play Store: publishing there costs a fee).
+
+### 6.1 Build the app (on the PC)
+
+You need **Android Studio** (free). It's already on this PC; if it ever isn't,
+install it from https://developer.android.com/studio and open it once so it
+downloads the Android SDK. Then, from the project folder:
+```
+npm run android:build
+```
+The first build downloads Gradle and libraries (5–10 minutes). The app appears
+at `android\dist\MailMind-widget.apk`.
+
+The first build also makes your **private signing key** in `android\keystore\`
+and `android\keystore.properties`. Git ignores both. **Back them up** (for
+example to a USB drive): Android only installs an update if it's signed with
+the same key. If you lose them, uninstall the app and install the new build.
+
+### 6.2 Put it on your phone
+
+Pick one:
+- **USB cable:** plug the phone in, pull down the notification "Charging this
+  device via USB", choose **File transfer**. In File Explorer, copy
+  `MailMind-widget.apk` into the phone's **Download** folder.
+- **Google Drive:** upload `MailMind-widget.apk` at https://drive.google.com,
+  then open it in the Drive app on the phone.
+
+### 6.3 Install
+
+1. On the phone, open **Files** (or Drive), go to **Download**, tap
+   `MailMind-widget.apk`.
+2. If it says *"For your security, your phone is not allowed to install
+   unknown apps from this source"*: tap **Settings**, turn on **Allow from
+   this source**, press Back.
+3. Tap **Install**. If Play Protect warns about an unknown app, tap
+   **More details → Install anyway** (it's your own app, not from the store).
+4. Tap **Open**.
+
+### 6.4 Connect and add the widget
+
+1. Open the **MailMind phone app** (the one from Part 4), go to **Settings**,
+   and tap **Connect home-screen widget**. Android opens the widget app with
+   your connection filled in; tap **Connect**.
+   *(Or paste the link from `npm run api -- link --show-link` into the widget
+   app's box.)*
+2. Tap **Add widget to home screen**, then **Add to home screen**. (Or: touch
+   and hold an empty spot on the home screen → **Widgets** → **MailMind**.)
+3. Resize it by touching and holding it, then dragging the handles.
+
+Using it: tap a row to open that email or event; tap **Today** or **Open full
+summary** for the phone app; the brass arrow refreshes now. To reconnect or
+disconnect, open the MailMind widget app (or touch and hold the widget and tap
+the pencil, on Android 12 and later).
+
+### 6.5 Updating or removing it
+
+- **Update:** `npm run android:build` again, then install the new APK over the
+  old one (6.2–6.3). Your connection stays.
+- **Remove:** touch and hold the app icon → **App info → Uninstall**. That
+  deletes the token from the phone too.
+
+---
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -563,6 +631,10 @@ about a minute. The installer appears at
 | Widget build: `linker link.exe not found` | The C++ Build Tools aren't installed (5.1, step 1). |
 | Widget build: `cargo` not found | Close and reopen the terminal after installing Rust (5.1, step 3). |
 | Widget says "MailMind could not be reached" | Check the internet connection; it keeps showing the last copy and retries every 15 minutes. |
+| Android build: `Java not found` / `Android SDK not found` | Install Android Studio and open it once (6.1). |
+| Android: "App not installed" when updating | The new APK was signed with a different key (6.1). Uninstall the old app, then install. |
+| Android: "Connect home-screen widget" opens a GitHub page | The widget app isn't installed on that phone yet (6.2–6.3). |
+| Android widget stopped refreshing | Battery saver may pause it. Settings → Apps → MailMind → Battery → **Unrestricted**. |
 | API answers with an HTML page instead of JSON | Use the URL ending in `/exec` (not `/dev`), and make sure "Who has access" is **Anyone**. |
 | API doesn't have a new feature yet | Do step 3.7 (deploy a new version). |
 | Summary is missing very recent mail | Mail is processed every 15 minutes; the summary covers what's been processed. |

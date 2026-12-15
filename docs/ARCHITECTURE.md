@@ -10,8 +10,8 @@
              └───────────────┬──────────────────────────────┬───────────────────┘
                              │ UrlFetchApp                  │ HTTPS + token
                              ▼                              ▼
-                   Gemini API (free tier)        PWA (GitHub Pages)   Tauri widget
-                   behind llm.ts adapter         web/                 desktop/
+                   Gemini API (free tier)        PWA (GitHub Pages)   Tauri widget   Android widget
+                   behind llm.ts adapter         web/                 desktop/       android/ (Kotlin)
                                                        └── shared/ (types, API client, UI)
 ```
 
@@ -23,6 +23,7 @@
 | `shared/` | API contract (`index.ts`) and typed API client (`client.ts`) | Phase 3–4 |
 | `web/` | Phone app: PWA (Vite + React + TypeScript + Tailwind) on GitHub Pages | Phase 4 |
 | `desktop/` | Tauri v2 widget (page in `src/`, window and tray in `src-tauri/`) | Phase 5 |
+| `android/` | Android home-screen widget (Kotlin + Jetpack Glance); not an npm workspace | Phase 6 |
 | `docs/` | This file and SETUP.md | |
 
 ## Backend layout
@@ -253,3 +254,30 @@ imported by the backend now and by the PWA and widget later.
   is a plain web page: it gets no Tauri permissions, may only navigate within
   the app's own GitHub Pages path, and opens other links in the browser.
 - **Security policy** (CSP): the page may only contact the Apps Script Web App.
+
+## Android widget (`android/`)
+
+A small sideloaded Kotlin app, built with Gradle (`npm run android:build` runs
+`android/build.mjs`). It doesn't share code with the TypeScript packages, so
+the few rules it repeats are kept identical on purpose and tested in both:
+setup-link format and URL/token checks (`Setup.kt` ↔ `shared/src/client.ts`),
+IST date formats (`Format.kt` ↔ `shared/src/format.ts`).
+
+- **Widget** (`MailMindWidget.kt`, Jetpack Glance): header, status line, up to
+  3 "Needs action" emails and 3 next events, "Open full summary". Grand Piano
+  lacquer colours. Rows open the email/event link (https only); the header
+  opens the phone app.
+- **Refresh** (`Refresh.kt`): a WorkManager job every 15 minutes (Android's
+  minimum) when online, plus an immediate run from the refresh button. Each
+  run calls the `widget` API action (`Api.kt`: POST text/plain JSON, follows
+  Apps Script's redirect to googleusercontent.com by hand), saves the answer,
+  and pushes it into every widget's Glance state (`WidgetState.kt`).
+- **Connect screen** (`ConnectActivity.kt`): paste a setup link or URL + token,
+  or receive one from the phone app's Settings → "Connect home-screen widget".
+  That button opens an `intent://` link naming the app's package, so only this
+  app can receive it. The link is checked by a real API call before saving.
+- **Storage**: app-private SharedPreferences. Backups and device-to-device
+  transfer are switched off, so the token never leaves the phone.
+- **Signing**: a private key made on the first build in `android/keystore/`
+  (git-ignored). The release build is shrunk with R8; Glance click actions are
+  kept by `proguard-rules.pro` because Glance creates them by reflection.

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
+
+        <!-- Brass hinge line. -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginBottom="20dp"
+            android:background="@color/brass" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:text="MailMind widget"
+            android:textColor="@color/text"
+            android:textSize="30sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Connect once, on this phone."
+            android:textColor="@color/muted"
+            android:textSize="15sp" />
+
+        <!-- Not connected yet. -->
+        <LinearLayout
+            android:id="@+id/form"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical">
+
+            <!-- Paste fields; hidden when the phone app hands over the link. -->
+            <LinearLayout
+                android:id="@+id/manual"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <TextView
+                style="@style/Body"
+                android:text="Easiest: open the MailMind app on this phone, go to Settings, and tap “Connect home-screen widget”." />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="12dp"
+                android:text="Or paste a setup link here. On your PC, run: npm run api -- link --show-link"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Label"
+                android:labelFor="@id/link"
+                android:text="Setup link or Web App URL" />
+
+            <EditText
+                android:id="@+id/link"
+                style="@style/Field"
+                android:gravity="top"
+                android:inputType="textUri|textMultiLine|textNoSuggestions"
+                android:maxLines="4" />
+
+            <TextView
+                android:id="@+id/token_label"
+                style="@style/Label"
+                android:labelFor="@id/token"
+                android:text="API token" />
+
+            <EditText
+                android:id="@+id/token"
+                style="@style/Field"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Body"
+                android:layout_marginTop="16dp"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/connect"
+                style="@style/PianoButton"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/btn_brass"
+                android:text="Connect"
+                android:textColor="@color/bg" />
+        </LinearLayout>
+
+        <!-- Connected. -->
+        <LinearLayout
+            android:id="@+id/connected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/connected_to"
+                style="@style/Body"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="12dp"
+                android:text="Add the widget with the button below, or touch and hold an empty spot on your home screen, tap Widgets, and drag MailMind onto it. It refreshes every 15 minutes." />
+
+            <Button
+                android:id="@+id/add_widget"
+                style="@style/PianoButton"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/btn_brass"
+                android:text="Add widget to home screen"
+                android:textColor="@color/bg" />
+
+            <Button
+                android:id="@+id/open_app"
+                style="@style/PianoButton"
+                android:text="Open full summary" />
+
+            <Button
+                android:id="@+id/reconnect"
+                style="@style/PianoButton"
+                android:text="Connect with a new link" />
+
+            <Button
+                android:id="@+id/disconnect"
+                style="@style/PianoButton"
+                android:text="Disconnect this phone"
+                android:textColor="@color/danger_text" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Your token is kept only on this phone and is never backed up."
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

@@ -14,6 +14,7 @@
     "build": "npm run build -w web",
     "dev": "npm run dev -w web",
     "widget": "npm run widget:dev -w desktop",
-    "widget:build": "npm run widget:build -w desktop"
+    "widget:build": "npm run widget:build -w desktop",
+    "android:build": "node android/build.mjs"
   }
 }

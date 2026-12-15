@@ -9,6 +9,7 @@ import {
 import { useAction, useApi, useSession } from '../lib/api';
 import { fmtAgo, fmtMinutes } from '../lib/format';
 import { useInstallPrompt } from '../lib/install';
+import { isAndroid, widgetIntentUrl } from '../lib/android';
 import { DataState } from '../components/details';
 
 type Patch = Partial<Pick<UserSettings, EditableSettingKey>>;
@@ -202,6 +203,7 @@ function Device({ onDisconnect }: { onDisconnect: () => void }) {
       <Group title="This device">
         <InfoRow label="Connected to" value={`Web App …${conn.url.replace(/\/exec$/, '').slice(-8)}`} />
         {install && <ActionRow label="Install app" onClick={install} />}
+        {isAndroid() && <ActionRow label="Connect home-screen widget" onClick={() => window.location.assign(widgetIntentUrl(conn))} />}
         <ActionRow label="Disconnect this device" danger onClick={() => setConfirm(true)} />
       </Group>
       <Stack top={6}>

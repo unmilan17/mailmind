@@ -105,9 +105,9 @@ class RefreshCallback : ActionCallback {
 
 private fun openUrl(url: String): Action = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
-/** Opens the email in the Gmail app (see OpenEmail.kt). */
+/** Opens the Gmail app (see OpenEmail.kt). */
 private fun openEmail(context: Context, line: ActionLine): Action =
-    actionStartActivity(Intent(context, OpenEmailActivity::class.java).setData(Gmail.uri(line.query, line.link)))
+    actionStartActivity(Intent(context, OpenEmailActivity::class.java).setData(Gmail.uri(line.link)))
 
 @Composable
 private fun Content(saved: Saved) {
@@ -193,7 +193,7 @@ private fun Body(data: WidgetData, at: Long, error: String?, now: Instant) {
         item { SectionTitle("Needs action", data.needsAction.size, dot = true) }
         if (actions.isEmpty()) item { Line("Nothing needs you today.", smallStyle) }
         items(actions) { line ->
-            val open = if (line.link.isEmpty() && line.query.isEmpty()) null else openEmail(context, line)
+            val open = if (line.link.isEmpty()) null else openEmail(context, line)
             ItemRow(lead = null, dot = true, title = line.title, time = Format.received(line.receivedIso, now), onClick = open, narrow = narrow)
         }
 

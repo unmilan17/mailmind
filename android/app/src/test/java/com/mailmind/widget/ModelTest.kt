@@ -47,9 +47,4 @@ class GmailTest {
         org.junit.Assert.assertEquals("", Gmail.webLink("https://evil.example/mail.google.com/"))
         org.junit.Assert.assertEquals("", Gmail.webLink("javascript:alert(1)"))
     }
-
-    @Test fun readsTheGmailSearch() {
-        val json = """{"next":[],"needsAction":[{"id":"m","action":"Reply","receivedIso":"","link":"https://mail.google.com/a","gmailQuery":"from:a@b.com subject:\"Hi\""}],"unreadImportant":0}"""
-        org.junit.Assert.assertEquals("from:a@b.com subject:\"Hi\"", parseWidget(json).needsAction[0].query)
-    }
 }

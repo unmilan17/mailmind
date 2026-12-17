@@ -9,8 +9,6 @@ data class ActionLine(
     val title: String,
     val receivedIso: String,
     val link: String,
-    /** Gmail search that finds it (the Gmail app can't open an email by id). */
-    val query: String = "",
 )
 
 /** One upcoming calendar event. */
@@ -52,7 +50,6 @@ fun parseWidget(json: String): WidgetData {
                 title = l.optString("action").ifBlank { l.optString("gist") }.ifBlank { l.optString("subject") },
                 receivedIso = l.optString("receivedIso"),
                 link = safeLink(l.optString("link")),
-                query = l.optString("gmailQuery"),
             )
         },
         unreadImportant = o.optInt("unreadImportant"),

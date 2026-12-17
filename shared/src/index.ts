@@ -90,8 +90,6 @@ export interface EmailLine {
   action: string;
   /** Opens the email in Gmail (right account). */
   link: string;
-  /** A Gmail search that finds this email (the Gmail app can't open one by id). */
-  gmailQuery: string;
 }
 
 export interface CategoryGroup {
@@ -127,8 +125,6 @@ export interface CalendarEventDto {
   category: string;
   /** Opens the source email in Gmail ("" if unknown). */
   emailLink: string;
-  /** A Gmail search that finds the source email ("" if unknown). */
-  emailQuery: string;
   /** Opens the event in Google Calendar. */
   calendarLink: string;
 }

@@ -79,7 +79,7 @@ describe('buildSummary', () => {
   });
   it('never includes email bodies, only gist-level fields', () => {
     expect(Object.keys(s.groups[0].emails[0]).sort()).toEqual(
-      ['action', 'category', 'from', 'fromEmail', 'gist', 'gmailQuery', 'id', 'link', 'needsAction', 'receivedIso', 'subject', 'threadId'],
+      ['action', 'category', 'from', 'fromEmail', 'gist', 'id', 'link', 'needsAction', 'receivedIso', 'subject', 'threadId'],
     );
   });
   it('builds overview input with actions first and no skipped mail', () => {

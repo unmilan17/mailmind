@@ -634,7 +634,7 @@ the pencil, on Android 12 and later).
 | Android build: `Java not found` / `Android SDK not found` | Install Android Studio and open it once (6.1). |
 | Android: "App not installed" when updating | The new APK was signed with a different key (6.1). Uninstall the old app, then install. |
 | Android: "Connect home-screen widget" opens a GitHub page | The widget app isn't installed on that phone yet (6.2–6.3). |
-| Android widget says "Couldn’t refresh" or stays old | Open the MailMind widget app: it refreshes right away and says what’s blocking it. Usually Data Saver (tap **Allow background data**, turn on **Unrestricted mobile data usage**) or battery settings (Settings → Apps → MailMind → Battery → **Unrestricted**). |
+| Android widget says "Couldn’t refresh" or stays old | Open the MailMind widget app: it refreshes right away and says what’s blocking it. Usually Data Saver (tap **Allow background data**, turn on **Unrestricted mobile data usage**) or battery settings (tap **Let the widget refresh** → **Allow**, or Settings → Apps → MailMind → Battery → **Unrestricted**). Xiaomi, Redmi, POCO, Oppo, Realme, Vivo and OnePlus phones also need **Autostart** (or "Allow auto-launch") turned on for MailMind, and stop jobs when the app is swiped out of Recents, so leave it there or lock it. |
 | API answers with an HTML page instead of JSON | Use the URL ending in `/exec` (not `/dev`), and make sure "Who has access" is **Anyone**. |
 | API doesn't have a new feature yet | Do step 3.7 (deploy a new version). |
 | Summary is missing very recent mail | Mail is processed every 15 minutes; the summary covers what's been processed. |

@@ -105,6 +105,8 @@ class ConnectActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Some phones cancel background jobs when the app is swiped away; set it up again.
+        if (isConnected()) Refresh.schedule(this)
         render()
         refreshNow()
     }
@@ -176,7 +178,7 @@ class ConnectActivity : Activity() {
         blockNotice.visibility = if (block == null) View.GONE else View.VISIBLE
         blockFix.visibility = blockNotice.visibility
         if (block != null) {
-            blockNotice.text = "${block.message} It still refreshes whenever you open this app."
+            blockNotice.text = if (block == Block.OPTIMIZED) block.message else "${block.message} It still refreshes whenever you open this app."
             blockFix.text = block.button
             blockFix.setOnClickListener { Health.openFix(this, block) }
         }

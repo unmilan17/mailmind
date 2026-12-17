@@ -3,6 +3,7 @@ import type { CalendarEventDto, CategoryGroup, EmailLine } from '@mailmind/share
 import type { ApiError } from '@mailmind/shared/client';
 import { Button, ListRow, Loader, Notice, Sheet, Stack, Text, TextLink } from '@mailmind/shared/ui';
 import { fmtAgo, fmtEventWhen, fmtReceived, isOver } from '../lib/format';
+import { gmailAppIntentUrl, isAndroid } from '../lib/android';
 
 const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 
@@ -22,17 +23,27 @@ export function DataState({ error, at, loading, onRetry }: { error: ApiError | n
 
 export function EmailSheet({ email, onClose }: { email: EmailLine | null; onClose: () => void }) {
   const now = Date.now();
+  // On Android the Gmail app can't be pointed at one email, so offer both.
+  const android = isAndroid();
   return (
     <Sheet
       open={!!email}
       onClose={onClose}
       title={email?.subject || '(no subject)'}
       footer={
-        email && (
+        email &&
+        (android ? (
+          <>
+            <Button variant="primary" onClick={() => window.location.assign(gmailAppIntentUrl(email.link))}>
+              Open Gmail app
+            </Button>
+            <Button onClick={() => open(email.link)}>Open this email in browser</Button>
+          </>
+        ) : (
           <Button variant="primary" onClick={() => open(email.link)}>
             Open in Gmail
           </Button>
-        )
+        ))
       }
     >
       {email && (

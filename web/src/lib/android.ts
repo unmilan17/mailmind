@@ -22,3 +22,18 @@ export function widgetIntentUrl(conn: Connection): string {
     `S.browser_fallback_url=${encodeURIComponent(HELP_URL)};end`
   );
 }
+
+/** The Gmail app. */
+export const GMAIL_PACKAGE = 'com.google.android.gm';
+
+/**
+ * Opens the Gmail app. Gmail on Android has no link to one specific email (it
+ * ignores mail.google.com links, so those open in a browser view), so this opens
+ * the app itself. Without Gmail installed, the phone opens `fallbackUrl` instead.
+ */
+export function gmailAppIntentUrl(fallbackUrl: string): string {
+  return (
+    `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;` +
+    `package=${GMAIL_PACKAGE};S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`
+  );
+}

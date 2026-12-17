@@ -6,6 +6,7 @@
 import { CONFIG } from '../config';
 import type { CalendarEventDto } from '@mailmind/shared';
 import { addDays, istIso } from '../core/dates';
+import { sourceQuery } from '../core/links';
 import type { EventKey } from '../core/dedupe';
 import type { ExtractedEvent } from '../core/types';
 import { PROP, getProp, setProp } from './props';
@@ -167,6 +168,8 @@ function toDto(e: GoogleAppsScript.Calendar.Schema.Event): CalendarEventDto {
     meetingLink: meeting,
     category: priv.mmCategory || '',
     emailLink: (e.source && e.source.url) || '',
+    emailQuery: sourceQuery(e.description || ''),
     calendarLink: e.htmlLink || '',
   };
 }
+

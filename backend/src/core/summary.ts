@@ -16,6 +16,7 @@ import {
 } from '@mailmind/shared';
 import { addDays, istDate, istDayStartMs, parseIsoDate } from './dates';
 import { BadRequestError } from './errors';
+import { gmailSearchQuery } from './links';
 
 /** A row of the "emails" tab. */
 export interface StoredEmail {
@@ -84,6 +85,7 @@ export function toEmailLine(e: StoredEmail): EmailLine {
     needsAction: e.needsAction,
     action: e.action,
     link: e.link,
+    gmailQuery: gmailSearchQuery(e.fromEmail, e.subject),
   };
 }
 

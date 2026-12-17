@@ -44,6 +44,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Opens an email in the Gmail app (widget rows and the phone app). Shows nothing itself. -->
+        <activity
+            android:name=".OpenEmailActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mailmindwidget" android:host="email" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".MailMindReceiver"
             android:exported="true"

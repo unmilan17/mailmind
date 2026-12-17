@@ -12,6 +12,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
@@ -104,6 +105,10 @@ class RefreshCallback : ActionCallback {
 
 private fun openUrl(url: String): Action = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
+/** Opens the email in the Gmail app (see OpenEmail.kt). */
+private fun openEmail(context: Context, line: ActionLine): Action =
+    actionStartActivity(Intent(context, OpenEmailActivity::class.java).setData(Gmail.uri(line.query, line.link)))
+
 @Composable
 private fun Content(saved: Saved) {
     val state = currentState<Preferences>()
@@ -171,6 +176,7 @@ private fun Message(title: String, body: String, onClick: Action) {
 @Composable
 private fun Body(data: WidgetData, at: Long, error: String?, now: Instant) {
     val narrow = LocalSize.current.width < 200.dp
+    val context = LocalContext.current
     val status = listOfNotNull(
         if (data.unreadImportant > 0) "${Format.unread(data.unreadImportant)} unread important" else null,
         if (at > 0) "updated ${Format.ago(at, now)}" else null,
@@ -187,14 +193,15 @@ private fun Body(data: WidgetData, at: Long, error: String?, now: Instant) {
         item { SectionTitle("Needs action", data.needsAction.size, dot = true) }
         if (actions.isEmpty()) item { Line("Nothing needs you today.", smallStyle) }
         items(actions) { line ->
-            ItemRow(lead = null, dot = true, title = line.title, time = Format.received(line.receivedIso, now), link = line.link, narrow = narrow)
+            val open = if (line.link.isEmpty() && line.query.isEmpty()) null else openEmail(context, line)
+            ItemRow(lead = null, dot = true, title = line.title, time = Format.received(line.receivedIso, now), onClick = open, narrow = narrow)
         }
 
         item { SectionTitle("Next events", data.next.size, dot = false) }
         if (events.isEmpty()) item { Line("Nothing on the calendar this week.", smallStyle) }
         items(events) { ev ->
             val day = Format.eventDate(ev)?.let { Format.shortDay(it, now) } ?: ""
-            ItemRow(lead = day, dot = false, title = ev.title, time = Format.eventTime(ev), link = ev.link, narrow = narrow)
+            ItemRow(lead = day, dot = false, title = ev.title, time = Format.eventTime(ev), onClick = ev.link.takeIf { it.isNotEmpty() }?.let(::openUrl), narrow = narrow)
         }
 
         item {
@@ -230,10 +237,10 @@ private fun SectionTitle(title: String, count: Int, dot: Boolean) {
 }
 
 @Composable
-private fun ItemRow(lead: String?, dot: Boolean, title: String, time: String, link: String, narrow: Boolean) {
+private fun ItemRow(lead: String?, dot: Boolean, title: String, time: String, onClick: Action?, narrow: Boolean) {
     val row = GlanceModifier.fillMaxWidth().background(Piano.surface).cornerRadius(12.dp).padding(horizontal = 12.dp, vertical = 9.dp)
     Box(GlanceModifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Row(if (link.isEmpty()) row else row.clickable(openUrl(link)), verticalAlignment = Alignment.CenterVertically) {
+        Row(if (onClick == null) row else row.clickable(onClick), verticalAlignment = Alignment.CenterVertically) {
             if (dot) {
                 Image(ImageProvider(R.drawable.dot), contentDescription = "Needs action", modifier = GlanceModifier.size(7.dp))
                 Spacer(GlanceModifier.width(10.dp))

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSetupFragment } from '@mailmind/shared/client';
-import { gmailAppIntentUrl, isAndroid, widgetIntentUrl } from '../src/lib/android';
+import { gmailAppIntentUrl, isAndroid, openEmailIntentUrl, widgetIntentUrl } from '../src/lib/android';
 
 const conn = { url: 'https://script.google.com/macros/s/AKfycbx_0123456789abcdefghijklmnop/exec', token: 'a1b2c3d4'.repeat(8) };
 
@@ -26,5 +26,21 @@ describe('gmailAppIntentUrl', () => {
     expect(url).toContain('package=com.google.android.gm;');
     expect(url).toContain('category=android.intent.category.LAUNCHER;');
     expect(url).toContain(`S.browser_fallback_url=${encodeURIComponent(link)};end`);
+  });
+});
+
+describe('openEmailIntentUrl', () => {
+  const link = 'https://mail.google.com/mail/u/0/#all/18c2a';
+  it('asks the widget app to search Gmail, falling back to the email link', () => {
+    const url = openEmailIntentUrl('from:a@b.com subject:"Hi & bye"', link);
+    expect(url.startsWith('intent://email?')).toBe(true);
+    expect(url).toContain('scheme=mailmindwidget;package=com.mailmind.widget;');
+    expect(url).toContain(`S.browser_fallback_url=${encodeURIComponent(link)};end`);
+    const params = new URLSearchParams(url.slice('intent://email?'.length, url.indexOf('#')));
+    expect(params.get('q')).toBe('from:a@b.com subject:"Hi & bye"');
+    expect(params.get('link')).toBe(link);
+  });
+  it('opens the Gmail app directly when there is no search (older data)', () => {
+    expect(openEmailIntentUrl(undefined, link)).toBe(gmailAppIntentUrl(link));
   });
 });

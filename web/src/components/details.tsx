@@ -3,9 +3,11 @@ import type { CalendarEventDto, CategoryGroup, EmailLine } from '@mailmind/share
 import type { ApiError } from '@mailmind/shared/client';
 import { Button, ListRow, Loader, Notice, Sheet, Stack, Text, TextLink } from '@mailmind/shared/ui';
 import { fmtAgo, fmtEventWhen, fmtReceived, isOver } from '../lib/format';
-import { gmailAppIntentUrl, isAndroid } from '../lib/android';
+import { isAndroid, openEmailIntentUrl } from '../lib/android';
 
 const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+/** Android: in the Gmail app, found by a Gmail search. Elsewhere: Gmail on the web. */
+const openInGmailApp = (query: string | undefined, link: string) => window.location.assign(openEmailIntentUrl(query, link));
 
 /** Loading (first time only) and errors, with the age of the copy on screen. */
 export function DataState({ error, at, loading, onRetry }: { error: ApiError | null; at: number | null; loading: boolean; onRetry: () => void }) {
@@ -23,7 +25,7 @@ export function DataState({ error, at, loading, onRetry }: { error: ApiError | n
 
 export function EmailSheet({ email, onClose }: { email: EmailLine | null; onClose: () => void }) {
   const now = Date.now();
-  // On Android the Gmail app can't be pointed at one email, so offer both.
+  // On Android, offer the Gmail app (it finds the email by searching) and the exact email on the web.
   const android = isAndroid();
   return (
     <Sheet
@@ -34,10 +36,10 @@ export function EmailSheet({ email, onClose }: { email: EmailLine | null; onClos
         email &&
         (android ? (
           <>
-            <Button variant="primary" onClick={() => window.location.assign(gmailAppIntentUrl(email.link))}>
-              Open Gmail app
+            <Button variant="primary" onClick={() => openInGmailApp(email.gmailQuery, email.link)}>
+              Open in Gmail app
             </Button>
-            <Button onClick={() => open(email.link)}>Open this email in browser</Button>
+            <Button onClick={() => open(email.link)}>Open in browser</Button>
           </>
         ) : (
           <Button variant="primary" onClick={() => open(email.link)}>
@@ -88,7 +90,9 @@ export function EventSheet({ event, onClose }: { event: CalendarEventDto | null;
                 </Button>
               )
             )}
-            {event.emailLink && <Button onClick={() => open(event.emailLink)}>Open email</Button>}
+            {event.emailLink && (
+              <Button onClick={() => (isAndroid() ? openInGmailApp(event.emailQuery, event.emailLink) : open(event.emailLink))}>Open email</Button>
+            )}
           </>
         )
       }
